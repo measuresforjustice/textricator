@@ -28,7 +28,7 @@ internal class TextBoxPdfTextStripper : PDFTextStripper() {
 
   companion object {
     const val NON_BREAKING_SPACE:String = "\u00A0"
-    val NON_PRINTABLE:Pattern = Pattern.compile(".*[\\u0000-\\u0019]+.*")
+    val NON_PRINTABLE:Pattern = Pattern.compile(".*[\\u0000-\\u001F]+.*")
   }
 
   internal val wordList: MutableMap<Int, MutableList<Text>> = mutableMapOf()
