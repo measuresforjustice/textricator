@@ -19,7 +19,6 @@ package io.mfj.textricator.extractor.pdfbox
 import io.mfj.textricator.text.Text
 
 import java.io.IOException
-import java.util.regex.Pattern
 
 import org.apache.pdfbox.text.PDFTextStripper
 import org.apache.pdfbox.text.TextPosition
@@ -28,7 +27,7 @@ internal class TextBoxPdfTextStripper : PDFTextStripper() {
 
   companion object {
     const val NON_BREAKING_SPACE:String = "\u00A0"
-    val NON_PRINTABLE:Pattern = Pattern.compile(".*[\\u0000-\\u001F]+.*")
+    private val CONTROL_CHAR = Regex("\\p{Cc}")
   }
 
   internal val wordList: MutableMap<Int, MutableList<Text>> = mutableMapOf()
@@ -90,22 +89,9 @@ internal class TextBoxPdfTextStripper : PDFTextStripper() {
     addWord(sb, wordStart, textPositions.size, textPositions, maxHeight)
   }
 
-  private fun expandNonPrintableUnicode(string:String) :String {
-    if (NON_PRINTABLE.matcher(string).matches()) {
-      val sb = StringBuilder()
-      (0..string.length-1).forEach { i ->
-        val cp = string.codePointAt(i)
-        if (cp < 0x20) {
-          sb.append(String.format("\\x%02x", cp))
-        } else {
-          sb.append(string[i])
-        }
-      }
-      return sb.toString()
-    } else {
-      return string
-    }
-  }
+
+  internal fun expandNonPrintableUnicode(string:String):String =
+      CONTROL_CHAR.replace(string) { match -> "\\x%02x".format(match.value[0].code) }
 
   private fun addWord(sb: StringBuilder, startIndex:Int, endIndex:Int,
       textPositions: List<TextPosition>, maxHeight:Float) {
